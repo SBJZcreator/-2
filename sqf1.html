@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>急救指挥官 - 核心模块整合展示</title>
+    <style>
+        /* 基础样式重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        /* 顶部导航栏 */
+        .nav-bar {
+            background-color: #2E86AB;
+            height: 60px;
+            line-height: 60px;
+            color: white;
+            margin-bottom: 30px;
+        }
+        .nav-content {
+            width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+        }
+        .nav-logo {
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .nav-menu a {
+            color: white;
+            margin: 0 15px;
+            text-decoration: none;
+        }
+        .nav-menu a.active {
+            text-decoration: underline;
+        }
+
+        /* 页面容器与标题 */
+        .page-container {
+            width: 1200px;
+            margin: 0 auto;
+            padding: 20px 0 50px;
+        }
+        .page-title {
+            color: #2E86AB;
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        /* 模块切换标签 */
+        .tab-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #eee;
+        }
+        .tab-btn {
+            padding: 10px 25px;
+            background-color: #f8f9fa;
+            border: none;
+            border-radius: 4px 4px 0 0;
+            font-size: 16px;
+            color: #666;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        .tab-btn.active {
+            background-color: #2E86AB;
+            color: white;
+        }
+
+        /* 模块内容容器 */
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        /* CPR模块样式 */
+        .cpr-display {
+            display: flex;
+            gap: 30px;
+        }
+        .scene-display {
+            width: 60%;
+            height: 500px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        .scene-bg {
+            width: 100%;
+            height: 100%;
+            background-image: url("https://img.freepik.com/free-photo/outdoor-forest-landscape_1303-24668.jpg");
+            background-size: cover;
+            background-position: center;
+            border-radius: 4px;
+        }
+        .patient-static {
+            position: absolute;
+            bottom: 20%;
+            left: 30%;
+            width: 200px;
+            height: 300px;
+            background-image: url("https://img.freepik.com/free-vector/man-lying-ground-illustration_23-2149392768.jpg");
+            background-size: contain;
+            background-repeat: no-repeat;
+        }
+        .cpr-mark {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 80px;
+            border: 2px solid #ff4444;
+            border-radius: 4px;
+        }
+        .cpr-mark::after {
+            content: "CPR按压区";
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ff4444;
+            font-size: 12px;
+            background-color: rgba(255,255,255,0.8);
+            padding: 2px 8px;
+            border-radius: 2px;
+        }
+        .info-display {
+            width: 40%;
+            height: 500px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .info-card {
+            background-color: white;
+            border-radius: 6px;
+            padding: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .info-card h3 {
+            color: #2E86AB;
+            font-size: 16px;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .depth-ruler-static {
+            width: 100%;
+            height: 180px;
+            position: relative;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        .ruler-mark {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background-color: #333;
+        }
+        .ruler-mark:nth-child(1) { top: 0%; }
+        .ruler-mark:nth-child(2) { top: 25%; }
+        .ruler-mark:nth-child(3) { top: 50%; }
+        .ruler-mark:nth-child(4) { top: 62.5%; background-color: #4CAF50; }
+        .ruler-mark:nth-child(5) { top: 75%; background-color: #4CAF50; }
+        .ruler-mark:nth-child(6) { top: 100%; }
+        .ruler-label {
+            position: absolute;
+            left: -30px;
+            transform: translateY(-50%);
+            font-size: 12px;
+            color: #666;
+        }
+        .ruler-label:nth-child(1) { top: 0%; }
+        .ruler-label:nth-child(2) { top: 25%; }
+        .ruler-label:nth-child(3) { top: 50%; }
+        .ruler-label:nth-child(4) { top: 62.5%; color: #4CAF50; }
+        .ruler-label:nth-child(5) { top: 75%; color: #4CAF50; }
+        .ruler-label:nth-child(6) { top: 100%; }
+        .depth-indicator-static {
+            position: absolute;
+            width: 100%;
+            height: 5px;
+            background-color: #4CAF50;
+            bottom: 31.25%;
+        }
+        .frequency-static {
+            font-size: 18px;
+            color: #4CAF50;
+            text-align: center;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: rgba(76, 175, 80, 0.1);
+            border-radius: 4px;
+        }
+
+        /* AED模块样式 */
+        .aed-display {
+            display: flex;
+            gap: 30px;
+        }
+        .aed-pad-static-1 {
+            position: absolute;
+            top: 25%;
+            left: 30%;
+            width: 40px;
+            height: 40px;
+            border: 2px solid #2196F3;
+            border-radius: 4px;
+        }
+        .aed-pad-static-1::after {
+            content: "电极片1";
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #2196F3;
+            font-size: 12px;
+            background-color: rgba(255,255,255,0.8);
+            padding: 2px 8px;
+            border-radius: 2px;
+        }
+        .aed-pad-static-2 {
+            position: absolute;
+            top: 50%;
+            left: 65%;
+            width: 40px;
+            height: 40px;
+            border: 2px solid #2196F3;
+            border-radius: 4px;
+        }
+        .aed-pad-static-2::after {
+            content: "电极片2";
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #2196F3;
+            font-size: 12px;
+            background-color: rgba(255,255,255,0.8);
+            padding: 2px 8px;
+            border-radius: 2px;
+        }
+        .aed-steps {
+            margin-top: 15px;
+        }
+        .step-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+            align-items: flex-start;
+        }
+        .step-num {
+            width: 24px;
+            height: 24px;
+            background-color: #2196F3;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 24px;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        .step-content {
+            font-size: 14px;
+            color: #333;
+        }
+
+        /* 个人中心模块样式 */
+        .record-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .record-table th, .record-table td {
+            border: 1px solid #f0f0f0;
+            padding: 12px;
+            text-align: center;
+        }
+        .record-table th {
+            background-color: #f5f5f5;
+            color: #333;
+            font-weight: bold;
+        }
+        .record-table tr:nth-child(even) {
+            background-color: #fafafa;
+        }
+        .chart-static-container {
+            width: 800px;
+            height: 400px;
+            margin: 30px auto;
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .chart-title {
+            text-align: center;
+            color: #2E86AB;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+        .static-chart {
+            width: 100%;
+            height: 300px;
+            position: relative;
+        }
+        .chart-axis-x {
+            position: absolute;
+            bottom: 0;
+            left: 50px;
+            right: 50px;
+            height: 2px;
+            background-color: #333;
+        }
+        .chart-axis-y {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50px;
+            width: 2px;
+            background-color: #333;
+        }
+        .axis-label-y {
+            position: absolute;
+            left: 20px;
+            transform: translateY(-50%);
+            font-size: 12px;
+            color: #666;
+        }
+        .axis-label-y:nth-child(1) { top: 0; }
+        .axis-label-y:nth-child(2) { top: 75px; }
+        .axis-label-y:nth-child(3) { top: 150px; }
+        .axis-label-y:nth-child(4) { top: 225px; }
+        .axis-label-y:nth-child(5) { top: 300px; }
+        .chart-bar {
+            position: absolute;
+            bottom: 0;
+            width: 60px;
+            border-radius: 4px 4px 0 0;
+        }
+        .bar-1 {
+            left: 120px;
+            height: 264px;
+            background-color: #FF6B6B;
+        }
+        .bar-2 {
+            left: 250px;
+            height: 246px;
+            background-color: #4ECDC4;
+        }
+        .bar-3 {
+            left: 380px;
+            height: 237px;
+            background-color: #45B7D1;
+        }
+        .bar-4 {
+            left: 510px;
+            height: 255px;
+            background-color: #96CEB4;
+        }
+        .bar-label {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 14px;
+            color: #333;
+        }
+        .bar-value {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 14px;
+            color: #333;
+            font-weight: bold;
+        }
+        .score-analysis {
+            width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="nav-bar">
+        <div class="nav-content">
+            <div class="nav-logo">急救指挥官</div>
+            <div class="nav-menu">
+                <a href="#" class="active">核心模块展示</a>
+                <a href="#">首页</a>
+                <a href="#">场景选择</a>
+                <a href="#">急救知识库</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页面内容区 -->
+    <div class="page-container">
+        <h1 class="page-title">急救操作核心模块整合展示</h1>
+        
+        <!-- 模块切换标签 -->
+        <div class="tab-container">
+            <button class="tab-btn active" data-tab="cpr-tab">CPR操作展示</button>
+            <button class="tab-btn" data-tab="aed-tab">AED操作展示</button>
+            <button class="tab-btn" data-tab="personal-tab">个人中心展示</button>
+        </div>
+
+        <!-- CPR操作模块内容 -->
+        <div class="tab-content active" id="cpr-tab">
+            <div class="cpr-display">
+                <!-- 左侧场景展示区 -->
+                <div class="scene-display">
+                    <div class="scene-bg"></div>
+                    <div class="patient-static">
+                        <div class="cpr-mark"></div>
+                    </div>
+                </div>
+
+                <!-- 右侧信息展示区 -->
+                <div class="info-display">
+                    <!-- CPR操作标准说明 -->
+                    <div class="info-card">
+                        <h3>CPR操作核心标准</h3>
+                        <ul style="padding-left: 20px; font-size: 14px; line-height: 24px; color: #333;">
+                            <li>按压位置：两乳头连线中点（对应患者胸部标记区域）</li>
+                            <li>按压深度：5-6cm（标尺绿色区间）</li>
+                            <li>按压频率：100-120次/分钟</li>
+                            <li>按压与呼吸比：30次按压 + 2次人工呼吸</li>
+                            <li>按压姿势：双臂垂直于胸部，用上半身力量按压</li>
+                        </ul>
+                    </div>
+
+                    <!-- 按压深度标尺 -->
+                    <div class="info-card">
+                        <h3>按压深度参考标尺</h3>
+                        <div class="depth-ruler-static">
+                            <div class="ruler-mark"></div>
+                            <div class="ruler-mark"></div>
+                            <div class="ruler-mark"></div>
+                            <div class="ruler-mark"></div>
+                            <div class="ruler-mark"></div>
+                            <div class="ruler-mark"></div>
+                            
+                            <div class="ruler-label">0cm</div>
+                            <div class="ruler-label">2cm</div>
+                            <div class="ruler-label">4cm</div>
+                            <div class="ruler-label">5cm</div>
+                            <div class="ruler-label">6cm</div>
+                            <div class="ruler-label">8cm</div>
+                            
+                            <div class="depth-indicator-static"></div>
+                            <div style="position: absolute; top: 62.5%; right: 10px; color: #4CAF50; font-size: 12px;">
+                                达标区间：5-6cm
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 按压频率展示 -->
+                    <div class="info-card">
+                        <h3>按压频率参考</h3>
+                        <div class="frequency-static">
+                            标准频率：100-120次/分钟<br>
+                            （约每秒1.7-2次按压）
+                        </div>
+                        <p style="font-size: 12px; color: #666; text-align: center; margin-top: 10px;">
+                            提示：保持稳定频率，避免过快或过慢
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AED操作模块内容 -->
+        <div class="tab-content" id="aed-tab">
+            <div class="aed-display">
+                <!-- 左侧场景展示区 -->
+                <div class="scene-display">
+                    <div class="scene-bg"></div>
+                    <div class="patient-static">
+                        <div class="aed-pad-static-1"></div>
+                        <div class="aed-pad-static-2"></div>
+                    </div>
+                </div>
+
+                <!-- 右侧信息展示区 -->
+                <div class="info-display">
+                    <!-- AED操作步骤说明 -->
+                    <div class="info-card" style="flex: 1;">
+                        <h3>AED操作核心步骤</h3>
+                        <div class="aed-steps">
+                            <div class="step-item">
+                                <div class="step-num">1</div>
+                                <div class="step-content">
+                                    <strong>开机</strong>：打开AED电源开关，设备自动语音提示操作流程
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="step-num">2</div>
+                                <div class="step-content">
+                                    <strong>贴电极片</strong>：按提示将电极片粘贴在患者指定位置（右锁骨下+左乳头外侧）
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="step-num">3</div>
+                                <div class="step-content">
+                                    <strong>分析心律</strong>：确保无人接触患者，AED自动分析心律（约10秒）
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="step-num">4</div>
+                                <div class="step-content">
+                                    <strong>除颤（如需）</strong>：若提示"建议除颤"，按下除颤按钮；若无需除颤，继续CPR
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="step-num">5</div>
+                                <div class="step-content">
+                                    <strong>术后操作</strong>：除颤后立即恢复CPR，每2分钟AED会再次分析心律
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AED使用注意事项 -->
+                    <div class="info-card">
+                        <h3>使用注意事项</h3>
+                        <ul style="padding-left: 20px; font-size: 14px; line-height: 22px; color: #333;">
+                            <li>除颤时确保所有人远离患者，避免触电风险</li>
+                            <li>电极片需贴在干燥皮肤上，避开伤口、金属物</li>
+                            <li>儿童患者需使用 pediatric 电极片或电极片衰减器</li>
+                            <li>水中或潮湿环境需先擦干患者身体再操作</li>
+                            <li>AED操作不影响CPR，建议两人配合（一人CPR，一人准备AED）</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 个人中心模块内容 -->
+        <div class="tab-content" id="personal-tab">
+            <!-- 学习记录表格 -->
+            <div>
+                <h2 style="color: #333; font-size: 18px; margin-bottom: 15px;">我的训练记录</h2>
+                <table class="record-table">
+                    <thead>
+                        <tr>
+                            <th>序号</th>
+                            <th>训练场景</th>
+                            <th>训练时间</th>
+                            <th>训练时长</th>
+                            <th>最终得分</th>
+                            <th>训练状态</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>户外场景 - 心脏骤停急救</td>
+                            <td>2024-05-10 14:30</td>
+                            <td>8分25秒</td>
+                            <td>85分</td>
+                            <td style="color: #4CAF50;">已完成</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>家庭场景 - 溺水急救</td>
+                            <td>2024-05-09 09:15</td>
+                            <td>6分40秒</td>
+                            <td>78分</td>
+                            <td style="color: #4CAF50;">已完成</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>办公室场景 - 骨折急救</td>
+                            <td>2024-05-08 16:45</td>
+                            <td>5分10秒</td>
+                            <td>92分</td>
+                            <td style="color: #4CAF50;">已完成</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>户外场景 - 烧伤急救</td>
+                            <td>2024-05-07 10:20</td>
+                            <td>未完成</td>
+                            <td>--</td>
+                            <td style="color: #FF9800;">待继续</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 评分统计图表 -->
+            <div>
+                <h2 style="color: #333; font-size: 18px; text-align: center; margin: 40px 0 20px;">各模块评分统计</h2>
+                <div class="chart-static-container">
+                    <div class="chart-title">急救操作各模块平均得分（满分100）</div>
+                    <div class="static-chart">
+                        <div class="axis-label-y">100</div>
+                        <div class="axis-label-y">75</div>
+                        <div class="axis-label-y">50</div>
+                        <div class="axis-label-y">25</div>
+                        <div class="axis-label-y">0</div>
+                        
+                        <div class="chart-axis-x"></div>
+                        <div class="chart-axis-y"></div>
+                        
+                        <div class="chart-bar bar-1">
+                            <div class="bar-label">环境评估</div>
+                            <div class="bar-value">88分</div>
+                        </div>
+                        <div class="chart-bar bar-2">
+                            <div class="bar-label">病情判断</div>
+                            <div class="bar-value">82分</div>
+                        </div>
+                        <div class="chart-bar bar-3">
+                            <div class="bar-label">CPR操作</div>
+                            <div class="bar-value">79分</div>
+                        </div>
+                        <div class="chart-bar bar-4">
+                            <div class="bar-label">AED操作</div>
+                            <div class="bar-value">85分</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 评分分析 -->
+                <div class="score-analysis">
+                    <h3 style="color: #2E86AB; font-size: 16px; margin-bottom: 10px;">评分分析与建议</h3>
+                    <p style="font-size: 14px; line-height: 22px; color: #333;">
+                        1. <strong>优势模块</strong>：环境评估（88分），能准确识别场景中的危险因素，符合急救"先确保自身安全"的原则；<br>
+                        2. <strong>待提升模块</strong>：CPR操作（79分），主要问题集中在按压深度控制（部分操作未达5cm标准），建议加强按压力度练习；<br>
+                        3. <strong>学习建议</strong>：优先选择"户外场景-心脏骤停急救"进行针对性训练，重点关注CPR按压深度与频率的配合。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 基础标签切换逻辑（仅用于展示模块切换，无复杂交互） -->
+    <script>
+        // 获取所有标签按钮和内容
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        // 为每个标签按钮绑定点击事件
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // 移除所有标签的active状态
+                tabBtns.forEach(b => b.classList.remove('active'));
+                tabContents.forEach(c => c.classList.remove('active'));
+                
+                // 为当前点击的标签添加active状态
+                btn.classList.add('active');
+                const targetTab = btn.getAttribute('data-tab');
+                document.getElementById(targetTab).classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
